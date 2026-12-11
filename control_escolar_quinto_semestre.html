@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Escolar | Quinto Semestre</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--sky:#eff6ff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fb;--green:#15803d;--amber:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;padding:26px clamp(16px,4vw,44px)}
+header .eyebrow{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;opacity:.8}h1{margin:7px 0;font-size:clamp(24px,4vw,36px)}header p{margin:0;color:#dbeafe}
+.wrap{max-width:1400px;margin:auto;padding:22px clamp(12px,3vw,32px) 44px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:11px 14px;border-radius:12px;font-size:13px;margin-bottom:18px}
+.topgrid{display:grid;grid-template-columns: minmax(230px,1fr) 2fr;gap:16px;margin-bottom:18px}
+.panel,.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 18px #0f172a08}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
+select,input,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:10px;background:white;color:var(--ink);width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:5px;color:var(--navy)}
+.student-name{font-size:20px;font-weight:800;margin:2px 0 5px}.sub{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{border:1px solid #cbd5e1;background:white;color:#334155;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.tabs button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.section{display:none}.section.active{display:block}
+h2{font-size:20px;margin:0 0 5px}h3{font-size:15px;margin:0 0 12px}.section-intro{color:var(--muted);font-size:13px;margin:0 0 17px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:white}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
+th{background:#eff6ff;color:#1e3a8a;text-align:left;font-size:12px;white-space:nowrap}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}td input{min-width:62px;padding:7px;text-align:center}
+tfoot td{font-weight:800;background:#f8fafc}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:white;border:1px solid #cbd5e1;border-radius:9px;padding:10px 14px;cursor:pointer}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.small{font-size:12px;color:var(--muted)}
+.schedule{display:grid;grid-template-columns:90px repeat(5,minmax(140px,1fr));gap:1px;background:#dbe3ef;border:1px solid #dbe3ef;border-radius:12px;overflow:auto}
+.cell{background:white;padding:9px;min-height:67px;font-size:12px}.cell.head{background:#172554;color:white;font-weight:800;text-align:center;min-height:38px}.cell.time{background:#f8fafc;font-weight:700;display:flex;align-items:center}.class{font-weight:800;color:#1e3a8a;margin-bottom:4px}.teacher{font-size:10px;color:#64748b;line-height:1.35}
+.attendance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.att-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:white}.att-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.status{font-size:11px;font-weight:800;border-radius:99px;padding:5px 8px}.present{background:#dcfce7;color:#166534}.absent{background:#fee2e2;color:#991b1b}.late{background:#fef3c7;color:#92400e}
+.report{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:10px;background:white}.report h3{margin-bottom:6px}.report p{margin:5px 0;font-size:13px;line-height:1.5}.report-meta{font-size:11px;color:var(--muted)}
+.empty{padding:22px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid .full{grid-column:1/-1}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+@media(max-width:760px){.topgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:12px}.stat strong{font-size:22px}.attendance-grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Panel académico · Demo escolar</div><h1>Control Escolar</h1><p>Quinto semestre · Grupo 1 · Ciclo escolar 2026–2027</p></header>
+<main class="wrap">
+<div class="notice"><strong>Proyecto de demostración:</strong> los nombres fueron proporcionados para el ejercicio; las calificaciones, asistencias y reportes son ficticios. No representa un registro escolar oficial.</div>
+<div class="topgrid">
+ <div class="panel"><label for="studentSelect">Seleccionar perfil del alumno</label><select id="studentSelect"></select><div style="height:15px"></div><div class="student-name" id="profileName"></div><div class="sub">Quinto semestre · Grupo 1</div><div class="sub" id="profileNote" style="margin-top:8px"></div></div>
+ <div class="stats"><div class="stat"><span>Promedio general · Parcial 1</span><strong id="avg1">—</strong></div><div class="stat"><span>Promedio general · Parcial 2</span><strong id="avg2">—</strong></div><div class="stat"><span>Promedio general · Parcial 3</span><strong id="avg3">—</strong></div></div>
+</div>
+<div class="tabs" role="tablist">
+<button class="active" data-tab="grades">Calificaciones</button><button data-tab="schedule">Horario digital</button><button data-tab="attendance">Asistencia</button><button data-tab="reports">Orientación</button>
+</div>
+<section id="grades" class="section active">
+<h2>Calificaciones por materia</h2><p class="section-intro">Edita las calificaciones del 0 al 10. Los promedios se actualizan automáticamente.</p>
+<div class="table-wrap"><table id="gradesTable"><thead><tr><th>Materia</th><th>Parcial 1</th><th>Parcial 2</th><th>Parcial 3</th><th>Promedio materia</th></tr></thead><tbody></tbody><tfoot><tr><td>Promedio general</td><td id="foot1">—</td><td id="foot2">—</td><td id="foot3">—</td><td id="footAll">—</td></tr></tfoot></table></div>
+<div class="actions"><button class="primary" id="resetGrades">Restablecer calificaciones de ejemplo</button><button class="secondary" onclick="window.print()">Imprimir / guardar PDF</button></div>
+</section>
+<section id="schedule" class="section">
+<h2>Horario digital</h2><p class="section-intro">Transcripción del horario proporcionado. Receso de 11:10 a 11:40.</p>
+<div class="schedule" id="scheduleGrid"></div>
+<p class="small" style="margin-top:12px">Nota: Química y Literatura aparecen en la lista de materias para calificaciones, pero no figuran en el horario de la fotografía proporcionada.</p>
+</section>
+<section id="attendance" class="section">
+<h2>Registro de asistencia</h2><p class="section-intro">Selecciona Presente, Falta o Retardo para cada clase de ejemplo. Los cambios son temporales en esta página.</p>
+<div class="formgrid" style="margin-bottom:14px"><div><label for="attendanceDate">Fecha de registro</label><input type="date" id="attendanceDate" value="2026-10-12"></div><div><label>Alumno seleccionado</label><input id="attendanceStudent" readonly></div></div>
+<div id="attendanceList" class="attendance-grid"></div>
+<div class="actions"><button class="secondary" id="resetAttendance">Restablecer asistencia de ejemplo</button></div>
+</section>
+<section id="reports" class="section">
+<h2>Reportes de orientación</h2><p class="section-intro">Ejemplos ficticios de seguimiento escolar, con motivo y acuerdo de mejora.</p>
+<div id="reportList"></div>
+<h3 style="margin-top:20px">Agregar reporte de ejemplo</h3>
+<div class="panel">
+ <div class="formgrid">
+  <div><label for="reportDate">Fecha</label><input type="date" id="reportDate" value="2026-10-12"></div>
+  <div><label for="reportType">Tipo de reporte</label><select id="reportType"><option>Convivencia</option><option>Asistencia</option><option>Responsabilidad académica</option><option>Uso de dispositivos</option></select></div>
+  <div class="full"><label for="reportReason">¿Qué ocurrió o cuál fue el motivo?</label><textarea id="reportReason" rows="2" placeholder="Describe el motivo de forma respetuosa"></textarea></div>
+  <div class="full"><label for="reportAgreement">Acuerdo o seguimiento</label><textarea id="reportAgreement" rows="2" placeholder="Acciones acordadas para mejorar"></textarea></div>
+ </div><div class="actions"><button class="primary" id="addReport">Agregar al perfil seleccionado</button></div><p class="small">El reporte que agregues solo se mostrará en esta sesión; no se guarda en un servidor.</p>
+</div>
+</section>
+<footer>Control Escolar · Prototipo académico con datos inventados</footer>
+</main>
+<script>
+const subjects=["Inglés","Probabilidad y Estadística","Historia","Química","Psicología","Derecho","Sistemas de Información","Programación","Artes","Ciudadanía","Temas Selectos","Literatura","Educación Física","Orientación"];
+const students=[
+"Santiago Pérez Ramos","Sebastián Altamirano Murillo","Iker Alexis Blanco Flores","Mario Alejandro Castillo Mecillas","Luis Rey García Godínez","Dianelly Reyes Cervantes"
+];
+const gradeExamples=[
+[[9,9,10],[8,9,9],[9,8,9],[8,8,9],[9,9,9],[9,8,9],[10,9,10],[9,10,9],[10,9,10],[9,9,9],[8,9,9],[9,8,9],[10,10,10],[9,9,10]],
+[[8,9,9],[9,8,9],[8,8,9],[9,9,8],[8,9,9],[8,9,8],[9,9,9],[9,8,9],[9,10,9],[9,9,10],[8,8,9],[9,9,8],[9,10,9],[8,9,9]],
+[[9,8,9],[8,8,9],[9,9,9],[7,8,8],[8,9,8],[8,8,9],[9,8,9],[8,9,9],[10,9,9],[9,8,9],[8,9,8],[8,9,9],[10,9,10],[8,8,9]],
+[[8,8,9],[8,9,8],[9,8,9],[8,8,8],[9,8,9],[9,9,8],[8,9,9],[9,9,10],[9,8,9],[8,9,9],[9,8,8],[8,8,9],[9,10,9],[9,8,9]],
+[[9,9,9],[8,9,8],[8,9,9],[8,7,8],[8,8,9],[8,9,8],[9,9,8],[9,8,9],[10,9,10],[9,9,9],[8,8,9],[9,8,9],[10,9,10],[8,9,9]],
+[[10,9,10],[9,9,9],[9,10,9],[9,8,9],[9,9,10],[9,9,9],[9,10,9],[10,9,10],[10,10,10],[10,9,10],[9,9,10],[9,10,9],[10,10,10],[9,10,10]]
+];
+let grades=gradeExamples.map(a=>a.map(v=>v.slice()));
+let selected=0;
+const reports=[
+[
+{date:"2026-09-18",type:"Responsabilidad académica",reason:"Se registró la entrega tardía de una actividad de Sistemas de Información.",agreement:"Organizar las fechas de entrega y revisar la plataforma escolar al inicio y al final de la semana."}
+],
+[],
+[{date:"2026-09-22",type:"Convivencia",reason:"Durante un trabajo en equipo hubo interrupciones constantes y dificultad para respetar los turnos de participación.",agreement:"Escuchar a sus compañeros, respetar los turnos y colaborar en la siguiente actividad grupal."}],
+[{date:"2026-10-02",type:"Uso de dispositivos",reason:"Se utilizó el teléfono durante una explicación sin autorización, distrayendo al alumno de la actividad.",agreement:"Mantener el dispositivo guardado durante las explicaciones, salvo indicación docente."}],
+[],
+[{date:"2026-09-29",type:"Asistencia",reason:"Se presentó un retardo al inicio de la primera clase.",agreement:"Preparar los materiales desde el día anterior y procurar llegar puntualmente."}]
+];
+const timetable=[
+["07:00–07:50",["Derecho I","Probabilidad y Estadística I","Probabilidad y Estadística I","Sistemas de Información","Programación"]],
+["07:50–08:40",["Derecho I","Actividades Físicas y Deportivas","Probabilidad y Estadística I","Probabilidad y Estadística I","Programación"]],
+["08:40–09:30",["Sistemas de Información","Probabilidad y Estadística I","Introducción de la Filosofía","Conciencia Histórica II","Orientación Profesiográfica"]],
+["09:30–10:20",["Conciencia Histórica II","Práctica y Colaboración Ciudadana","Introducción de la Filosofía","Conciencia Histórica II","La Energía en los Procesos de la Vida Diaria"]],
+["10:20–11:10",["Actividades Artístico Culturales","Programación","Actividades Artístico Culturales","Inglés V","La Energía en los Procesos de la Vida Diaria"]],
+["11:40–12:30",["Psicología I","Programación","Inglés V","La Energía en los Procesos de la Vida Diaria","Inglés V"]],
+["12:30–13:20",["Inglés V","Psicología I","Sistemas de Información","La Energía en los Procesos de la Vida Diaria","Introducción de la Filosofía"]],
+["13:20–14:10",["Temas Selectos de Igualdad y Derechos Humanos","Psicología I","Derecho I","Actividades Físicas y Deportivas","Introducción de la Filosofía"]]
+];
+const teachers={
+"Derecho I":"Prof. Christian Ortiz Vázquez","Probabilidad y Estadística I":"Prof. Marisol Martínez González",
+"Actividades Físicas y Deportivas":"Prof. Janett Vázquez Minor","Sistemas de Información":"Prof. Víctor Adriel Herrera Pérez",
+"Conciencia Histórica II":"Prof. Christian Ortiz Vázquez","Práctica y Colaboración Ciudadana":"Prof. Consuelo Cortes Hernández",
+"Programación":"Prof. Carlos Alfredo Navarro Rodríguez","Introducción de la Filosofía":"Prof. María Sandra Trejo Morales",
+"Actividades Artístico Culturales":"Prof. Eduardo Alfredo Pérez Pérez","Inglés V":"Prof. Alma Delia Loredo Cabrera / Prof. Sandra Carolina Morales Téllez",
+"Psicología I":"Prof. Tanya Jacqueline Crespo Espinoza","La Energía en los Procesos de la Vida Diaria":"Prof. Bryan Aldair Barrón Rivera",
+"Temas Selectos de Igualdad y Derechos Humanos":"Prof. Tanya Jacqueline Crespo Espinoza","Orientación Profesiográfica":"Prof. Rebeca García Saavedra"
+};
+function avg(nums){return nums.reduce((a,b)=>a+b,0)/nums.length}
+function fmt(n){return n.toFixed(2)}
+function renderStudents(){studentSelect.innerHTML=students.map((s,i)=>`<option value="${i}">${s}</option>`).join("");studentSelect.value=selected}
+function renderProfile(){profileName.textContent=students[selected];attendanceStudent.value=students[selected];profileNote.textContent=reports[selected].length?`${reports[selected].length} reporte(s) de orientación de ejemplo`:"Sin reportes de orientación registrados en el ejemplo.";renderGrades();renderAttendance();renderReports()}
+function renderGrades(){
+ const tbody=document.querySelector("#gradesTable tbody");
+ tbody.innerHTML=subjects.map((s,i)=>`<tr><td><strong>${s}</strong></td>${[0,1,2].map(p=>`<td><input aria-label="${s}, parcial ${p+1}" type="number" min="0" max="10" step=".1" value="${grades[selected][i][p]}" data-sub="${i}" data-part="${p}"></td>`).join("")}<td id="subjectAvg${i}">—</td></tr>`).join("");
+ tbody.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",e=>{let v=Number(e.target.value);if(e.target.value!==""&&(v<0||v>10)){e.target.value=Math.max(0,Math.min(10,v));v=Number(e.target.value)}grades[selected][+e.target.dataset.sub][+e.target.dataset.part]=e.target.value===""?0:v;updateAverages()}));updateAverages()
+}
+function updateAverages(){
+ let p=[];for(let j=0;j<3;j++){p[j]=avg(grades[selected].map(row=>row[j]));document.getElementById("avg"+(j+1)).textContent=fmt(p[j]);document.getElementById("foot"+(j+1)).textContent=fmt(p[j])}
+ grades[selected].forEach((row,i)=>document.getElementById("subjectAvg"+i).textContent=fmt(avg(row)));
+ document.getElementById("footAll").textContent=fmt(avg(grades[selected].flat()))
+}
+function renderSchedule(){
+ const grid=document.getElementById("scheduleGrid");let out='<div class="cell head">HORA</div>'+["LUNES","MARTES","MIÉRCOLES","JUEVES","VIERNES"].map(x=>`<div class="cell head">${x}</div>`).join("");
+ timetable.forEach(row=>{out+=`<div class="cell time">${row[0]}</div>`+row[1].map(c=>`<div class="cell"><div class="class">${c}</div><div class="teacher">${teachers[c]||"Docente por confirmar"}</div></div>`).join("")});
+ out+='<div class="cell time">11:10–11:40</div><div class="cell" style="grid-column:span 5;text-align:center;background:#f1f5f9;font-weight:800">RECESO</div>';grid.innerHTML=out
+}
+const defaultAttendance=["Presente","Presente","Presente","Presente","Presente","Presente","Presente","Presente"];
+let attendance=students.map((_,i)=>timetable.map((_,j)=>i===2&&j===1?"Retardo":i===3&&j===4?"Falta":"Presente"));
+function renderAttendance(){const list=document.getElementById("attendanceList");list.innerHTML=timetable.map((r,i)=>{const status=attendance[selected][i];return `<div class="att-card"><div class="att-head"><div><strong>${r[0]}</strong><div class="small">${r[1][["LUNES","MARTES","MIÉRCOLES","JUEVES","VIERNES"].indexOf("LUNES")]||"Clase programada"}</div></div><span class="status ${status==="Presente"?"present":status==="Falta"?"absent":"late"}">${status}</span></div><label for="att${i}">Estado de asistencia</label><select id="att${i}" data-index="${i}">${["Presente","Falta","Retardo"].map(x=>`<option ${status===x?"selected":""}>${x}</option>`).join("")}</select></div>`}).join("");
+ list.querySelectorAll("select").forEach(el=>el.addEventListener("change",e=>{attendance[selected][+e.target.dataset.index]=e.target.value;renderAttendance()}))
+}
+function renderReports(){const list=document.getElementById("reportList");const items=reports[selected];list.innerHTML=items.length?items.map(r=>`<article class="report"><div class="report-meta">${r.date} · <span class="pill">${r.type}</span></div><h3>Motivo del reporte</h3><p>${r.reason}</p><h3 style="margin-top:10px">Acuerdo de seguimiento</h3><p>${r.agreement}</p></article>`).join(""):'<div class="empty">Este alumno no tiene reportes en los datos de ejemplo.</div>'}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")}));
+studentSelect.addEventListener("change",e=>{selected=+e.target.value;renderProfile()});
+document.getElementById("resetGrades").addEventListener("click",()=>{grades[selected]=gradeExamples[selected].map(v=>v.slice());renderGrades()});
+document.getElementById("resetAttendance").addEventListener("click",()=>{attendance[selected]=timetable.map((_,j)=>selected===2&&j===1?"Retardo":selected===3&&j===4?"Falta":"Presente");renderAttendance()});
+document.getElementById("addReport").addEventListener("click",()=>{const reason=document.getElementById("reportReason").value.trim(),agreement=document.getElementById("reportAgreement").value.trim();if(!reason||!agreement){alert("Completa el motivo y el acuerdo de seguimiento.");return}reports[selected].push({date:document.getElementById("reportDate").value,type:document.getElementById("reportType").value,reason,agreement});document.getElementById("reportReason").value="";document.getElementById("reportAgreement").value="";renderProfile()});
+renderStudents();renderSchedule();renderProfile();
+</script>
+</body></html>
